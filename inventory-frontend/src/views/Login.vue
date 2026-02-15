@@ -17,25 +17,25 @@
 
       <!-- Form -->
       <form @submit.prevent="handleSubmit" class="space-y-5">
-        <!-- Email -->
+        <!-- Username -->
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
           <div class="relative">
-            <Mail class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <User class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              v-model="email"
+              id="username"
+              type="test"
+              placeholder="Enter your username"
+              v-model="username"
               :class="[
                 'pl-10 w-full h-12 border rounded-lg bg-white text-gray-900 focus:ring-2 focus:border-blue-500 focus:ring-blue-500 outline-none',
-                errors.email
+                errors.username
                   ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
                   : 'border-gray-300',
               ]"
             />
           </div>
-          <p v-if="errors.email" class="text-sm text-red-600 mt-1">{{ errors.email }}</p>
+          <p v-if="errors.username" class="text-sm text-red-600 mt-1">{{ errors.username }}</p>
         </div>
 
         <!-- Password -->
@@ -91,43 +91,49 @@
 </template>
 
 <script setup lang="ts">
+import { loginUser } from '@/services/api.js'
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { Mail, Lock, Package } from 'lucide-vue-next'
+import { User, Lock, Package } from 'lucide-vue-next'
 
 const router = useRouter()
-const email = ref('')
+const username = ref('')
 const password = ref('')
 const rememberMe = ref(false)
-const errors = reactive<{ email?: string; password?: string }>({})
+const errors = reactive<{ username?: string; password?: string }>({})
 
 function validateForm() {
-  errors.email = ''
+  errors.username = ''
   errors.password = ''
 
-  if (!email.value) {
-    errors.email = 'Email is required'
-  } else if (!/\S+@\S+\.\S+/.test(email.value)) {
-    errors.email = 'Please enter a valid email address'
+  if (!username.value) {
+    errors.username = 'Username is required'
+  } else if (!/^[a-zA-Z0-9_]{3,20}$/.test(username.value)) {
+    errors.username = 'Please enter a valid username address'
   }
 
   if (!password.value) {
     errors.password = 'Password is required'
-  } else if (password.value.length < 6) {
-    errors.password = 'Password must be at least 6 characters'
+  } else if (password.value.length < 4) {
+    errors.password = 'Password must be at least 4 characters'
   }
 
-  return !errors.email && !errors.password
+  return !errors.username && !errors.password
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   if (validateForm()) {
-    console.log('Login attempt:', {
-      email: email.value,
-      password: password.value,
-      rememberMe: rememberMe.value,
-    })
-    router.push('/')
+    try {
+      await loginUser({
+        username: username.value,
+        password: password.value
+      })
+      router.push('/')
+    } catch (error) {
+      console.error('Login failed', error)
+    }
   }
 }
+
+
 </script>

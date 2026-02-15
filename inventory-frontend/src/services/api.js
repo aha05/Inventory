@@ -1,5 +1,18 @@
-// src/services/api.js
 import axios from 'axios'
+
+export const loginUser = async  ({username, password}) => {
+    try {
+    const response = await axios.post('http://localhost:8000/auth/jwt/create', { username, password })
+    const access = response.data.access
+    const refresh = response.data.refresh
+    localStorage.setItem("access_token", access)
+    localStorage.setItem("refresh_token", refresh)
+
+    return response; 
+  } catch (error) {
+    console.error("Login failed", error)
+  }
+}
 
 // Create an Axios instance
 const api = axios.create({
@@ -9,11 +22,36 @@ const api = axios.create({
     },
 })
 
-// Example: Login
-export const loginUser = (email, password) => {
-    return api.post('/auth/login/', { email, password })
-}
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token')
 
+    if (token) {
+      config.headers.Authorization = `JWT ${token}`
+    }
+
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+
+api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
+export const logoutUser = () => {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+  window.location.href = '/login'
+}
 
 export const ProductAPI = {
     list: () => api.get('/product-stocks/'), // Get all products
@@ -100,15 +138,5 @@ export const ReportsAPI = {
     dashboard: () => api.get('/reports/pnl/'),
 
 }
-
-
-// Automatically attach token to headers if present
-// api.interceptors.request.use((config) => {
-//   const token = localStorage.getItem('token')
-//   if (token) {
-//     config.headers.Authorization = `Bearer ${token}`
-//   }
-//   return config
-// })
 
 export default api

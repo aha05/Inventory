@@ -65,6 +65,7 @@
             <hr class="mx-2 text-gray-300" />
             <a
               href="#"
+              v-on:click="logoutUser()"
               class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center"
             >
               <LogOut class="mr-2 h-4 w-4" /> Log out
@@ -78,6 +79,7 @@
 
 <script setup>
 import { ref, defineProps, onMounted, onBeforeUnmount } from 'vue'
+import {logoutUser} from '@/services/api.js'
 import {
   Bell,
   Menu,
